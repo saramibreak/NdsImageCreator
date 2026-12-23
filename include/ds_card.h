@@ -61,7 +61,7 @@ int ds_card_enter_main_data_mode(uint32_t secure[0x1000],
 // Read 0x200 (=512) bytes via B7 (usually after entering main-data mode).
 // NOTE (GBATEK): B7 normally accesses only 0x8000 and up; 0x0000..0x7FFF mirrors to 0x8000+(addr&0x1FF).
 int ds_card_read_b7_0x200(void *dst512,
-	                      uint32_t rom_addr);
+                          uint32_t rom_addr);
 
 // Read Chip ID (0xB8) (4 bytes). out_id can be a normal u32.
 int ds_card_read_b8_chip_id(uint32_t *out_id);

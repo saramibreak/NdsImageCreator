@@ -70,12 +70,10 @@ static void log_write(bool to_screen,
     va_end(ap);
 }
 
-static void log_init(char* title,
-                     char* gamecode)
+static void log_init(const char* fname)
 {
-    char logname[12+1+4+4+1];
-    snprintf(logname, 22, "%s_%s.txt", title, gamecode);
-    logname[21] = 0;
+    char logname[64];
+    snprintf(logname, sizeof(logname), "%s.txt", fname);
     g_log = fopen(logname, "w");
     if (!g_log) {
         iprintf("log fopen: NG (log disabled)\n");
@@ -563,16 +561,23 @@ int main(void)
             iprintf(" capacity: %lu (%lu MiB)\n", (unsigned long)cap, (unsigned long)((cap + (1024u*1024u-1)) / (1024u*1024u)));
             iprintf("used(hdr): %lu\n", (unsigned long)used);
 
+            // Use a common basename for both the ROM image and the header log.
+            // Follow the No-Intro revision convention: omit the tag for revision 0.
+            const uint8_t rom_version = ((const TwlCartridgeHeader0x1000*)header)->rom_version;
+            char fname[12+1+4+10+1]; // title + '_' + game code + " (Rev 255)" + NUL
+            if (rom_version != 0) {
+                snprintf(fname, sizeof(fname), "%s_%s (Rev %u)",
+                         title, gamecode, (unsigned)rom_version);
+            } else {
+                snprintf(fname, sizeof(fname), "%s_%s", title, gamecode);
+            }
+
             // File log: more details
-            log_init(title, gamecode);
+            log_init(fname);
             output_chipid_to_log((unsigned long)chipid);
             output_header_to_log((TwlCartridgeHeader0x1000*)header);
 
             // Dump full-size file
-            char fname[12+1+4+1];
-            snprintf(fname, sizeof(fname), "%s_%s", title, gamecode);
-            fname[sizeof(fname)-1] = 0;
-
             iprintf("writing: %s.nds\n", fname);
 
             int rc = dump_full_nds_to_sd(header, chipid, fname);

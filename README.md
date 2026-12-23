@@ -45,14 +45,18 @@ The resulting `.nds` file is created in the project directory.
 4. Press `A` to start dumping.
 5. Press `START` to exit.
 
-The output file is written to the SD card root using the cartridge title and game code, for example:
+The output files are written to the SD card root using the cartridge title and game code.
+If the header's ROM version is nonzero, a revision tag is appended to both filenames,
+following the No-Intro revision notation. For example:
 
 ```text
 TITLE_CODE.nds
 TITLE_CODE.txt
+TITLE_CODE (Rev 1).nds
+TITLE_CODE (Rev 1).txt
 ```
 
-The `.txt` file is the debug/header log.
+No revision tag is added for ROM version 0. The `.txt` file is the debug/header log.
 
 ## Notes and limitations
 
